@@ -82,6 +82,12 @@ log:
 
 run_one_path: /usr/bin/run-one
 
+# Optional: paths that must be active mountpoints. If any is not mounted
+# (e.g. right after a reboot), no runs are processed.
+required_mounts:
+  - /sequencing
+  - /path/to/metadata/archive
+
 transfer_details:
   user: username
   host: remote.host.com

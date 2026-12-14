@@ -25,6 +25,11 @@ def find_runs(base_dir, ignore_folders=[]):
     return runs
 
 
+def find_missing_mounts(mount_paths):
+    """Return the paths in mount_paths that are not active mountpoints."""
+    return [path for path in mount_paths if not os.path.ismount(path)]
+
+
 def rsync_is_running(src, dst):
     """Check if rsync is already running for given src and destination."""
     pattern = f"rsync.*{src}.*{dst}"

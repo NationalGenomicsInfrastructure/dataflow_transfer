@@ -2,7 +2,11 @@ import logging
 import time
 
 from dataflow_transfer.run_classes.registry import RUN_CLASS_REGISTRY
-from dataflow_transfer.utils.filesystem import find_runs, get_run_dir
+from dataflow_transfer.utils.filesystem import (
+    find_missing_mounts,
+    find_runs,
+    get_run_dir,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -72,8 +76,25 @@ def process_run(run_dir, sequencer, config):
         raise RuntimeError(f"Unknown status for {run_dir}.")
 
 
+def check_required_mounts(conf):
+    """Raise if any path listed under required_mounts is not mounted.
+
+    Protects against e.g. syncing into an empty local mountpoint directory
+    after a reboot, before network filesystems have been mounted.
+    """
+    missing = find_missing_mounts(conf.get("required_mounts", []))
+    if missing:
+        msg = (
+            f"Required mount(s) not available: {', '.join(missing)}. "
+            "Skipping all transfers."
+        )
+        logger.error(msg)
+        raise RuntimeError(msg)
+
+
 def transfer_runs(conf, run=None, sequencer=None):
     start_time = time.time()
+    check_required_mounts(conf)
     if run:
         logger.info(f"Transferring specific run: {run}")
         run_dir = get_run_dir(run)
