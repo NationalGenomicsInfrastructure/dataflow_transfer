@@ -7,6 +7,7 @@ import pytest
 
 from dataflow_transfer.utils.filesystem import (
     check_exit_status,
+    find_missing_mounts,
     find_runs,
     get_run_dir,
     rsync_is_running,
@@ -98,3 +99,18 @@ class TestCheckExitStatus:
 
     def test_exit_status_file_not_found(self):
         assert check_exit_status("/nonexistent/file") is False
+
+
+class TestFindMissingMounts:
+    def test_root_is_mounted(self):
+        assert find_missing_mounts(["/"]) == []
+
+    def test_plain_dir_is_missing(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            assert find_missing_mounts(["/", tmpdir]) == [tmpdir]
+
+    def test_nonexistent_path_is_missing(self):
+        assert find_missing_mounts(["/nonexistent/path"]) == ["/nonexistent/path"]
+
+    def test_empty_list(self):
+        assert find_missing_mounts([]) == []
